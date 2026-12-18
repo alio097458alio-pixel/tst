@@ -24,6 +24,7 @@ header{position:sticky;top:0;z-index:30;display:flex;justify-content:space-betwe
 .btn{font:inherit;font-weight:700;cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:9px 16px;transition:.2s}
 .btn:hover{transform:translateY(-2px);filter:brightness(1.06)}
 .btn.main{background:linear-gradient(135deg,var(--pitch),var(--pitch2));color:#fff;border:0;box-shadow:0 6px 16px rgba(11,138,72,.35)}
+.btn:disabled{opacity:.5;cursor:not-allowed;transform:none;filter:none}
 #authBtn{background:rgba(255,255,255,.14);color:#fff;border-color:rgba(255,255,255,.35);border-radius:99px}
 main{max-width:1040px;margin:auto;padding:16px}
 #news{display:flex;gap:10px;align-items:center;background:linear-gradient(135deg,rgba(255,201,60,.22),rgba(255,179,0,.08));border-inline-start:5px solid var(--gold);border-radius:14px;padding:12px 16px;font-weight:700;margin-bottom:16px}
@@ -113,7 +114,6 @@ img.bi{background:#fff}
 .u .bi{width:46px;height:46px;font-size:1.2rem}
 .u div{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
 .u small{color:var(--mute);display:block}
-/* قائمة القنوات داخل صفحة المشاهدة */
 #wChannels{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .chanBtn{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:8px 16px;font:inherit;font-weight:700;cursor:pointer;transition:.2s;font-size:.9rem}
 .chanBtn:hover{transform:translateY(-2px);border-color:var(--gold)}
@@ -230,6 +230,7 @@ onValue(ref(db,"settings/news"), s => { const v = s.val(); $("#news").hidden = !
 
 /* ===== مزامنة Matchora ===== */
 const MATCHORA = {
+  base: "https://matchora.st",
   schedule: "https://matchora.st/api/v1/schedule",
   live: "https://matchora.st/api/v1/live"
 };
@@ -237,6 +238,7 @@ let sr = { auto:"1" }, srTimer = null, srN = 0, srBusy = false, srMsg = "لم ت
 const SR_AR = new Map("Premier League=الدوري الإنجليزي الممتاز|English Premier League=الدوري الإنجليزي الممتاز|England Premier League=الدوري الإنجليزي الممتاز|La Liga=الدوري الإسباني|Spanish La Liga=الدوري الإسباني|Spain La Liga=الدوري الإسباني|Serie A=الدوري الإيطالي|Italian Serie A=الدوري الإيطالي|Bundesliga=الدوري الألماني|German Bundesliga=الدوري الألماني|Ligue 1=الدوري الفرنسي|French Ligue 1=الدوري الفرنسي|UEFA Champions League=دوري أبطال أوروبا|Champions League=دوري أبطال أوروبا|UEFA Europa League=الدوري الأوروبي|Europa League=الدوري الأوروبي|Conference League=دوري المؤتمر الأوروبي|Egyptian Premier League=الدوري المصري الممتاز|Egypt Premier League=الدوري المصري الممتاز|Saudi Pro League=دوري روشن السعودي|CAF Champions League=دوري أبطال أفريقيا|CAF Confederation Cup=الكونفدرالية الأفريقية|FA Cup=كأس الاتحاد الإنجليزي|EFL Cup=كأس الرابطة الإنجليزية|Carabao Cup=كأس الرابطة الإنجليزية|Copa del Rey=كأس ملك إسبانيا|World Cup=كأس العالم|Africa Cup of Nations=كأس الأمم الأفريقية|AFC Champions League=دوري أبطال آسيا|Eredivisie=الدوري الهولندي|Primeira Liga=الدوري البرتغالي|Super Lig=الدوري التركي|Real Madrid=ريال مدريد|Barcelona=برشلونة|Atletico Madrid=أتلتيكو مدريد|Sevilla=إشبيلية|Valencia=فالنسيا|Villarreal=فياريال|Real Sociedad=ريال سوسيداد|Athletic Club=أتلتيك بلباو|Real Betis=ريال بيتيس|Manchester City=مانشستر سيتي|Manchester United=مانشستر يونايتد|Liverpool=ليفربول|Arsenal=أرسنال|Chelsea=تشيلسي|Tottenham Hotspur=توتنهام|Tottenham=توتنهام|Newcastle United=نيوكاسل|Aston Villa=أستون فيلا|West Ham United=وست هام|Everton=إيفرتون|Bayern Munich=بايرن ميونخ|Borussia Dortmund=بوروسيا دورتموند|Bayer Leverkusen=باير ليفركوزن|RB Leipzig=لايبزيج|Paris Saint-Germain=باريس سان جيرمان|PSG=باريس سان جيرمان|Marseille=مارسيليا|Lyon=ليون|Monaco=موناكو|Juventus=يوفنتوس|Inter=إنتر ميلان|Inter Milan=إنتر ميلان|AC Milan=ميلان|Milan=ميلان|Napoli=نابولي|Roma=روما|AS Roma=روما|Lazio=لاتسيو|Atalanta=أتالانتا|Lecce=ليتشي|Fiorentina=فيورنتينا|Torino=تورينو|Bologna=بولونيا|Benfica=بنفيكا|Porto=بورتو|Sporting CP=سبورتينج لشبونة|Ajax=أياكس|Al Ahly=الأهلي|Zamalek=الزمالك|Pyramids=بيراميدز|Al Masry=المصري|Ismaily=الإسماعيلي|Future FC=فيوتشر|Ceramica Cleopatra=سيراميكا كليوباترا|Al Hilal=الهلال|Al Nassr=النصر|Al Ittihad=الاتحاد|Al Ahli=الأهلي السعودي|Al Ahli Jeddah=الأهلي السعودي|Al Shabab=الشباب|Al Ettifaq=الاتفاق|Wydad AC=الوداد|Raja Casablanca=الرجاء|Mamelodi Sundowns=صنداونز|Egypt=مصر|Saudi Arabia=السعودية|Morocco=المغرب|Algeria=الجزائر|Tunisia=تونس|Senegal=السنغال|Nigeria=نيجيريا|Brazil=البرازيل|Argentina=الأرجنتين|France=فرنسا|Germany=ألمانيا|Spain=إسبانيا|England=إنجلترا|Portugal=البرتغال|Italy=إيطاليا|Netherlands=هولندا|Belgium=بلجيكا|Croatia=كرواتيا|Uruguay=الأوروغواي".split("|").map(s => s.split("=")).map(([a,b]) => [a.toLowerCase(), b]));
 const ar = n => { const k = String(n).trim().toLowerCase(); return SR_AR.get(k) || SR_AR.get(k.replace(/^fc |\sfc$/, "")) || String(n).trim(); };
 const srMsgSet = m => { srMsg = m; const e = $("#srStat"); if (e) e.textContent = m; };
+const loc = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}T${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`;
 
 function mList(j) {
   if (Array.isArray(j)) return j;
@@ -247,6 +249,7 @@ function mList(j) {
   if (j && (j.id || j.home)) return [j];
   return [];
 }
+
 function mParse(m) {
   if (!m || m.id == null || !m.home || !m.away) return null;
   if (m.sport && !/soccer|football/i.test(m.sport)) return null;
@@ -255,19 +258,36 @@ function mParse(m) {
   if (m.live === true) status = "live";
   else if (m.finished === true) status = "done";
   else if (/^(FT|AET|PEN|FINISHED|ENDED|COMPLETE)$/i.test(String(m.status || ""))) status = "done";
-  else if (/^(1H|2H|HT|ET|LIVE|INPLAY|PLAYING|BREAK|NS)$/i.test(String(m.status || "")) && /live|play|half|extra|break|1h|2h|ht|et|bt/i.test(String(m.status || ""))) status = "live";
+  else if (/^(1H|2H|HT|ET|LIVE|INPLAY|PLAYING|BREAK)$/i.test(String(m.status || ""))) status = "live";
+  
   let d;
-  if (typeof m.kickoff === "number" || /^\d+$/.test(String(m.kickoff))) { const k = +m.kickoff; d = new Date(k < 1e12 ? k * 1000 : k); }
-  else d = new Date(m.kickoff || m.start_time || m.date);
+  if (typeof m.kickoff === "number" || /^\d+$/.test(String(m.kickoff))) {
+    const k = +m.kickoff;
+    d = new Date(k < 1e12 ? k * 1000 : k);
+  } else d = new Date(m.kickoff || m.start_time || m.date);
   if (isNaN(d)) return null;
   if (status === "soon" && Date.now() - d > 3 * 36e5) status = "done";
+  
   const sc = m.score || (m.home_score != null && m.away_score != null ? `${m.home_score} - ${m.away_score}` : "");
-  const v = { home: ar(m.home), away: ar(m.away), league: ar(m.league || "مباريات"), time: loc(d), status, score: status === "soon" ? "" : sc, src: "matchora" };
+  const v = {
+    home: ar(m.home), away: ar(m.away), league: ar(m.league || "مباريات"),
+    time: loc(d), status, score: status === "soon" ? "" : sc, src: "matchora"
+  };
   if (/^https:\/\//.test(m.home_badge || "")) v.homeLogo = m.home_badge;
   if (/^https:\/\//.test(m.away_badge || "")) v.awayLogo = m.away_badge;
-  return { id: "mr_" + rawId, v, stream: m.embed_url || null, channels: Array.isArray(m.channels) ? m.channels : [] };
+  
+  // ✅ حفظ عدد القنوات و embed_url على مستوى المباراة
+  v.channelCount = m.channel_count || (Array.isArray(m.channels) ? m.channels.length : 0);
+  const embedUrl = m.embed_url || `https://matchora.st/embed/match/${m.id}`;
+  v.embedUrl = embedUrl;
+  
+  return {
+    id: "mr_" + rawId,
+    v,
+    stream: embedUrl,
+    channels: Array.isArray(m.channels) ? m.channels : []
+  };
 }
-const loc = d => `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}T${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`;
 
 async function fetchM(url) {
   const r = await fetch(url, { headers: { "Accept": "application/json" } });
@@ -284,12 +304,12 @@ async function srSync(manual) {
     const seen = new Set();
     let nM = 0, nC = 0;
 
-    // 1) المباشر أولًا (أولوية)
+    // 1) المباشر أولاً
     let liveArr = [];
-    try { liveArr = await fetchM(MATCHORA.live); } catch (e) { /* تجاهل */ }
-    // 2) الجدول
+    try { liveArr = await fetchM(MATCHORA.live); } catch (e) {}
+    // 2) الجدول (مع watchable=1 للمباريات التي لها قنوات)
     let schedArr = [];
-    try { schedArr = await fetchM(MATCHORA.schedule); } catch (e) { /* تجاهل */ }
+    try { schedArr = await fetchM(MATCHORA.schedule + "?watchable=1"); } catch (e) {}
 
     const all = [...liveArr.map(x => ({ ...x, __live: true })), ...schedArr];
     for (const raw of all) {
@@ -298,11 +318,18 @@ async function srSync(manual) {
       if (seen.has(m.id)) continue;
       seen.add(m.id);
       nM++;
-      // status: لو جاء من /live نعتبره مباشر
-      if (raw.__live) { m.v.status = "live"; if (!m.v.score) m.v.score = m.score || "0 - 0"; }
+      
+      if (raw.__live) {
+        m.v.status = "live";
+        if (!m.v.score) m.v.score = m.score || "0 - 0";
+      }
+      
       for (const [k, x] of Object.entries(m.v)) ups[`matches/${m.id}/${k}`] = x;
+      
+      // ✅ حفظ embed_url على مستوى المباراة
       if (m.stream) ups[`streams/${m.id}/url`] = m.stream;
-      // القنوات
+      
+      // ✅ معالجة القنوات وربطها
       for (const c of m.channels) {
         if (!c || c.id == null) continue;
         const cid = "mc_" + String(c.id).replace(/[.#$\[\]\/]/g, "_");
@@ -311,13 +338,12 @@ async function srSync(manual) {
         if (c.quality) ups[`channels/${cid}/quality`] = c.quality;
         if (c.embed_url) ups[`streams/${cid}/url`] = c.embed_url;
         ups[`channels/${cid}/src`] = "matchora";
-        // الربط بالمباراة
         ups[`matchChannels/${m.id}/${cid}`] = true;
         nC++;
       }
     }
 
-    // حذف المباريات القديمة (matchora فقط)
+    // حذف القديم
     for (const [id, m] of Object.entries(data.matches)) {
       if (m.src === "matchora" && D(m.time) && Date.now() - D(m.time) > 2 * 864e5 && !seen.has(id)) {
         ups[`matches/${id}`] = null;
@@ -340,7 +366,6 @@ function srLoop(m) {
   srTimer = setInterval(srSync, 90000);
 }
 
-/* لوحة معلومات بسيطة للمشرف (لا تحتاج مفتاح) */
 const srPanel = () => `<div class="panel"><h3>🔌 مزامنة Matchora</h3>
   <p style="color:var(--mute);margin:0 0 12px">تسحب المباريات من <code>/api/v1/schedule</code> والمباشر من <code>/api/v1/live</code>، وتحدّث كل 90 ثانية، وتحفظ قنوات كل مباراة وتربطها بمعرّف المباراة.</p>
   <div class="fg"><label><span>التحديث التلقائي (كل 90 ثانية)</span><select id="srAuto"><option value="1" ${sr.auto === "1" ? "selected" : ""}>مفعّل</option><option value="0" ${sr.auto === "0" ? "selected" : ""}>متوقف</option></select></label></div>
@@ -431,11 +456,19 @@ const adm = id => admin ? `<button class="btn" data-act="edit" data-v="${id}" ti
 
 function matchCard(id, m, a = 1) {
   const s = st(m), d = D(m.time);
+  // ✅ الحكم على توفر البث
+  const hasStream = (m.channelCount > 0) || !!m.embedUrl || (data.matchChannels?.[id] && Object.keys(data.matchChannels[id]).length > 0);
+  
   return `<article class="card ${s}" data-act="watch" data-v="matches/${id}" tabindex="0">
     <div class="ct"><span class="lg">🏆 ${esc(m.league)}</span><span class="pl ${s}">${ST[s]}</span></div>
     <div class="vs">${T(m.home,m.homeLogo)}${mid(m,s,d)}${T(m.away,m.awayLogo)}</div>
     <div class="cf"><span>📅 ${esc(when(d))}</span><span>${cd(s,d)}</span></div>
-    <div class="acts"><button class="btn main">▶ شاهد الآن</button>${a ? adm(id) : ""}</div></article>`;
+    <div class="acts">
+      ${hasStream 
+        ? `<button class="btn main">▶ شاهد الآن</button>` 
+        : `<button class="btn" disabled>🚫 لا يوجد بث متاح</button>`}
+      ${a ? adm(id) : ""}
+    </div></article>`;
 }
 const chanCard = (id, c, a = 1) => `<article class="card" data-act="watch" data-v="channels/${id}" tabindex="0">
   <div class="ch"><i>📺</i><span>${esc(c.name)}<br><small style="color:var(--mute)">بث مباشر</small></span></div>
@@ -486,7 +519,7 @@ function renderChannelsForMatch(matchId) {
   if (!chans.length) { wrap.innerHTML = ""; return; }
   wrap.innerHTML = `<div class="chBox">
     <h4>📺 القنوات الناقلة — اختر قناة للمشاهدة</h4>
-    <div id="wChannels">${chans.map((c, idx) => `
+    <div id="wChannels">${chans.map((c) => `
       <button class="chanBtn" data-act="pickChan" data-v="${c.id}" data-m="${matchId}">
         <span>${esc(c.name)}</span>
         ${c.quality ? `<span class="q">${esc(c.quality)}</span>` : ""}
@@ -521,7 +554,13 @@ const setOv = h => { const o = $("#ov"); o.hidden = !h; o.innerHTML = h || ""; }
 const spin = '<div class="sp"></div><b>جاري تجهيز البث…</b>';
 function streamErr(k) {
   lastErr = true;
-  const M = { auth:["🔒","سجّل الدخول لمشاهدة البث","login","تسجيل الدخول"], none:["🚫","لم يتم إضافة رابط بث لهذا المحتوى بعد","reload","تحديث"], bad:["⚠️","رابط البث غير صالح (لازم يكون https)","reload","تحديث"], generic:["📡","تعذّر تشغيل البث، قد يكون متوقفًا مؤقتًا","reload","إعادة المحاولة"] }[k];
+  const M = {
+    auth: ["🔒", "سجّل الدخول لمشاهدة البث", "login", "تسجيل الدخول"],
+    none: ["🚫", "لا توجد قناة ناقلة لهذه المباراة حالياً", "reload", "تحديث"],
+    bad: ["⚠️", "رابط البث غير صالح", "reload", "تحديث"],
+    generic: ["📡", "تعذّر تشغيل البث، قد يكون متوقفاً مؤقتاً أو الرابط منتهي الصلاحية", "reload", "إعادة المحاولة"],
+    expired: ["⏰", "انتهت صلاحية رابط البث، جاري التحديث التلقائي", "reload", "إعادة المحاولة"]
+  }[k] || ["📡", "خطأ غير متوقع في البث", "reload", "إعادة المحاولة"];
   setOv(`<div style="font-size:2.6rem">${M[0]}</div><b>${M[1]}</b><button class="btn main" data-act="${M[2]}">${M[3]}</button>`);
 }
 function stopMedia() { hls?.destroy(); hls = null; $("#media").innerHTML = ""; }
@@ -529,11 +568,30 @@ function stopMedia() { hls?.destroy(); hls = null; $("#media").innerHTML = ""; }
 async function loadStream(overrideUrl) {
   const my = ++tok; lastErr = false; stopMedia(); setOv(spin);
   await authReady; if (my !== tok) return;
+  
   let url = overrideUrl;
-  if (!url) {
-    try { url = (await get(ref(db, `streams/${cur[1]}/url`))).val(); }
-    catch (e) { if (my === tok) streamErr(/permission/i.test(e.code + e.message) ? "auth" : "generic"); return; }
+  if (!url && cur) {
+    const [t, id] = cur;
+    if (t === "matches") {
+      try {
+        // 1) جرب streams/{id}/url (embed_url على مستوى المباراة)
+        url = (await get(ref(db, `streams/${id}/url`))).val();
+        // 2) إذا لم يوجد، جرب embedUrl المحفوظ في matches
+        if (!url) {
+          const m = data.matches[id];
+          if (m && m.embedUrl) url = m.embedUrl;
+          else url = `https://matchora.st/embed/match/${id.replace(/^mr_/, "")}`;
+        }
+      } catch (e) {
+        if (my === tok) streamErr(/permission/i.test(e.code + e.message) ? "auth" : "generic");
+        return;
+      }
+    } else {
+      try { url = (await get(ref(db, `streams/${id}/url`))).val(); }
+      catch (e) { if (my === tok) streamErr(/permission/i.test(e.code + e.message) ? "auth" : "generic"); return; }
+    }
   }
+  
   if (my !== tok) return;
   if (!url) return streamErr("none");
   play(url, my);
@@ -542,12 +600,19 @@ async function loadStream(overrideUrl) {
 function ytId(u) {
   const h = u.hostname.replace(/^www\.|^m\./, "");
   if (h === "youtu.be") return u.pathname.slice(1) || null;
-  if (h === "youtube.com" || h === "youtube-nocookie.com") { if (u.pathname === "/watch") return u.searchParams.get("v"); const m = u.pathname.match(/^\/(?:embed|live|shorts)\/([\w-]+)/); return m && m[1]; }
+  if (h === "youtube.com" || h === "youtube-nocookie.com") {
+    if (u.pathname === "/watch") return u.searchParams.get("v");
+    const m = u.pathname.match(/^\/(?:embed|live|shorts)\/([\w-]+)/);
+    return m && m[1];
+  }
   return null;
 }
+
 function play(url, my) {
   let u; try { u = new URL(url); if (u.protocol !== "https:") throw 0; } catch { return streamErr("bad"); }
   const alive = () => my === tok, media = $("#media"), p = u.pathname.toLowerCase();
+  
+  // ✅ 1) روابط M3U8 / MP4 / WebM → مشغل video
   if (/\.(m3u8|mp4|webm|ogv|mov)$/.test(p)) {
     const v = document.createElement("video");
     v.controls = v.autoplay = v.playsInline = true; media.appendChild(v);
@@ -567,13 +632,31 @@ function play(url, my) {
       } else if (v.canPlayType("application/vnd.apple.mpegurl")) { v.src = url; go(); }
       else streamErr("generic");
     } else { v.src = url; go(); }
-  } else {
-    const id = ytId(u), f = document.createElement("iframe");
-    f.src = id ? `https://www.youtube.com/embed/${id}?autoplay=1&rel=0&playsinline=1` : url;
-    f.allow = "autoplay; fullscreen; picture-in-picture; encrypted-media"; f.allowFullscreen = true;
-    f.onload = () => alive() && setOv(null); media.appendChild(f);
+    return;
   }
+  
+  // ✅ 2) روابط YouTube → iframe خاص
+  const id = ytId(u);
+  if (id) {
+    const f = document.createElement("iframe");
+    f.src = `https://www.youtube.com/embed/${id}?autoplay=1&rel=0&playsinline=1`;
+    f.allow = "autoplay; fullscreen; picture-in-picture; encrypted-media";
+    f.allowFullscreen = true;
+    f.onload = () => alive() && setOv(null);
+    media.appendChild(f);
+    return;
+  }
+  
+  // ✅ 3) روابط embed (Matchora أو غيرها) → iframe مباشر
+  const f = document.createElement("iframe");
+  f.src = url;
+  f.allow = "autoplay; fullscreen; picture-in-picture; encrypted-media";
+  f.allowFullscreen = true;
+  f.onload = () => alive() && setOv(null);
+  f.onerror = () => alive() && streamErr("generic");
+  media.appendChild(f);
 }
+
 function openWatch(t, id) {
   if (cur && cur[0] === t && cur[1] === id) return;
   cur = [t, id]; $("#home").hidden = true; $("#watch").hidden = false; scrollTo(0, 0);
@@ -626,15 +709,19 @@ document.addEventListener("click", async e => {
     }
     else if (act === "del" && confirm("تأكيد الحذف؟")) await update(ref(db), { [`${tab}/${v}`]:null, [`streams/${v}`]:null });
     else if (act === "block") data.blocked[v] ? await remove(ref(db, "blocked/" + v)) : await set(ref(db, "blocked/" + v), true);
-    /* اختيار قناة داخل صفحة المباراة */
     else if (act === "pickChan") {
-      const cid = v, mid = el.dataset.m;
-      // تمييز القناة المختارة
+      const cid = v;
       document.querySelectorAll(".chanBtn").forEach(b => b.classList.remove("on"));
       el.classList.add("on");
-      // جلب رابط بث القناة وتشغيله
       try {
-        const url = (await get(ref(db, `streams/${cid}/url`))).val();
+        // ✅ الأولوية: embed_url المباراة مع ?ch= للاختيار المسبق
+        const matchId = el.dataset.m;
+        const m = data.matches[matchId];
+        let url = (await get(ref(db, `streams/${cid}/url`))).val();
+        // إذا كانت القناة من Matchora، استخدم embed المباراة مع ?ch=
+        if (!url && m && m.embedUrl) {
+          url = m.embedUrl + "?ch=" + cid.replace(/^mc_/, "");
+        }
         if (!url) { toast("لا يوجد رابط بث لهذه القناة", true); return; }
         loadStream(url);
         toast("📺 " + (data.channels[cid]?.name || "قناة"));
@@ -654,7 +741,6 @@ setInterval(render, 60000);
     if (c && c.val()) sr = { auto: c.val().auto || "1" };
   } catch {}
   srLoop(false);
-  setInterval(() => { /* إعادة رسم دورية */ }, 60000);
 })();
 
 drawTabs(); route();
