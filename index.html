@@ -135,7 +135,7 @@ header::after{
 .logo{
   display:flex;align-items:center;gap:12px;
   font-weight:900;font-size:1.5rem;letter-spacing:-.5px;
-  text-decoration:none;
+  text-decoration:none;cursor:pointer;
 }
 .logo-ball{
   width:44px;height:44px;border-radius:50%;
@@ -177,6 +177,15 @@ header::after{
   0%,100%{opacity:1;transform:scale(1)}
   50%{opacity:.4;transform:scale(.75)}
 }
+
+/* ============================================================
+   VIEWS SWITCHING (HOME vs FULL-PAGE STREAM)
+   ============================================================ */
+#homeView{display:block;animation:fadeIn .3s ease}
+#streamPageView{display:none;animation:fadeIn .3s ease}
+body.stream-mode #homeView{display:none}
+body.stream-mode #streamPageView{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 
 /* ============================================================
    HERO
@@ -242,6 +251,21 @@ header::after{
 }
 .tab.active .dot{background:#04120a;box-shadow:none}
 .tab:not(.active):hover{color:var(--text);background:rgba(255,255,255,.06)}
+
+.arabic-toggle{
+  background:rgba(17,26,40,.7);backdrop-filter:blur(12px);
+  border:1px solid var(--border);
+  color:var(--text-2);padding:11px 18px;border-radius:14px;
+  cursor:pointer;font-family:inherit;font-weight:800;font-size:.85rem;
+  display:flex;align-items:center;gap:8px;transition:all .25s;
+  box-shadow:var(--shadow-md);
+}
+.arabic-toggle.active{
+  background:rgba(0,230,118,.12);
+  border-color:var(--primary);
+  color:var(--primary);
+  box-shadow:0 0 18px rgba(0,230,118,.2);
+}
 
 .date-wrap{
   position:relative;
@@ -387,7 +411,6 @@ header::after{
   100%{background-position:250% 250%}
 }
 
-/* Card Status Accent */
 .match-card.live{border-color:rgba(255,61,87,.25)}
 .match-card.live::after{
   content:'';position:absolute;top:0;right:0;left:0;height:3px;
@@ -396,15 +419,14 @@ header::after{
   animation:liveBar 2s linear infinite;
 }
 @keyframes liveBar{0%{background-position:200% 0}100%{background-position:-200% 0}}
-
 .match-card.ended{opacity:.92}
 
-/* Card Header */
 .match-header{
   display:flex;align-items:center;justify-content:space-between;
   padding:12px 16px;
   background:rgba(0,0,0,.28);
   border-bottom:1px solid var(--border);
+  gap:8px;
 }
 .league{
   display:flex;align-items:center;gap:9px;min-width:0;
@@ -416,7 +438,13 @@ header::after{
 }
 .league-name{
   white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
-  max-width:170px;
+  max-width:160px;
+}
+.header-badges{display:flex;align-items:center;gap:6px;flex-shrink:0}
+.ar-badge{
+  font-size:.65rem;font-weight:900;padding:4px 8px;border-radius:20px;
+  background:rgba(0,230,118,.15);color:var(--primary);
+  border:1px solid rgba(0,230,118,.35);
 }
 
 .status-badge{
@@ -438,18 +466,13 @@ header::after{
   background:rgba(79,195,247,.14);color:#7dd3fc;
   border:1px solid rgba(79,195,247,.35);
 }
-.status-badge.upcoming::before{
-  content:'⏰';font-size:.7rem;
-}
+.status-badge.upcoming::before{content:'⏰';font-size:.7rem}
 .status-badge.ended{
   background:rgba(122,140,163,.14);color:#9db0c7;
   border:1px solid rgba(122,140,163,.3);
 }
-.status-badge.ended::before{
-  content:'✓';font-size:.75rem;font-weight:900;
-}
+.status-badge.ended::before{content:'✓';font-size:.75rem;font-weight:900}
 
-/* Card Body */
 .match-body{
   padding:20px 16px 16px;
   display:flex;align-items:center;gap:10px;
@@ -482,7 +505,6 @@ header::after{
   overflow:hidden;
 }
 
-/* Score Box */
 .score-box{
   display:flex;flex-direction:column;align-items:center;gap:6px;
   min-width:92px;padding:0 4px;
@@ -516,7 +538,6 @@ header::after{
   border:1px solid rgba(79,195,247,.25);
 }
 
-/* Card Footer */
 .match-footer{
   padding:12px 16px;
   border-top:1px solid var(--border);
@@ -571,10 +592,7 @@ header::after{
   animation:spin 1s linear infinite;
   box-shadow:0 0 24px var(--primary-glow);
 }
-.loader-text{
-  color:var(--text-muted);font-weight:700;font-size:.9rem;
-  letter-spacing:.5px;
-}
+.loader-text{color:var(--text-muted);font-weight:700;font-size:.9rem;letter-spacing:.5px}
 
 .empty{
   grid-column:1/-1;text-align:center;padding:80px 20px;
@@ -624,87 +642,93 @@ header::after{
 }
 
 /* ============================================================
-   MODAL / PLAYER
+   FULL-PAGE PROFESSIONAL STREAM VIEW
    ============================================================ */
-.modal-overlay{
-  position:fixed;inset:0;
-  background:rgba(2,4,10,.92);
-  backdrop-filter:blur(12px);
-  -webkit-backdrop-filter:blur(12px);
-  z-index:1000;
-  display:none;
-  align-items:center;justify-content:center;
-  padding:20px;
-  animation:fadeIn .25s ease;
-  overflow-y:auto;
+.stream-page{
+  max-width:1400px;
+  margin:24px auto 60px;
+  padding:0 20px;
 }
-.modal-overlay.open{display:flex}
-@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+.stream-topbar{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  flex-wrap:wrap;
+  margin-bottom:20px;
+}
+.back-btn{
+  background:rgba(17,26,40,.85);
+  border:1px solid var(--border);
+  color:var(--text);
+  padding:10px 20px;border-radius:12px;
+  font-family:inherit;font-weight:800;font-size:.88rem;
+  cursor:pointer;display:inline-flex;align-items:center;gap:8px;
+  transition:all .25s;
+}
+.back-btn:hover{
+  border-color:var(--primary);color:var(--primary);
+  transform:translateX(4px);
+  box-shadow:0 6px 20px rgba(0,230,118,.18);
+}
+.stream-match-meta{
+  display:flex;align-items:center;gap:10px;
+  background:rgba(17,26,40,.75);
+  border:1px solid var(--border);
+  padding:8px 16px;border-radius:12px;
+  font-size:.82rem;font-weight:800;color:var(--text-2);
+}
+.stream-match-meta img{width:22px;height:22px;object-fit:contain;border-radius:4px}
 
-.modal{
+.stream-hero-card{
   background:linear-gradient(145deg,var(--bg-card),var(--bg-card-2));
   border:1px solid var(--border);
-  border-radius:20px;
-  max-width:1000px;width:100%;
-  max-height:92vh;overflow-y:auto;
-  box-shadow:0 30px 100px rgba(0,0,0,.8), 0 0 60px rgba(0,230,118,.08);
-  animation:slideUp .35s cubic-bezier(.4,0,.2,1);
-  position:relative;
+  border-radius:var(--radius);
+  padding:18px 24px;
+  margin-bottom:20px;
+  display:flex;align-items:center;justify-content:space-between;gap:16px;
+  box-shadow:var(--shadow-md);
+  position:relative;overflow:hidden;
 }
-@keyframes slideUp{
-  from{opacity:0;transform:translateY(40px) scale(.95)}
-  to{opacity:1;transform:none}
-}
-.modal::before{
+.stream-hero-card::before{
   content:'';position:absolute;top:0;left:0;right:0;height:3px;
   background:linear-gradient(90deg,var(--primary),var(--accent),var(--purple));
-  border-radius:20px 20px 0 0;
+}
+.stream-team{
+  flex:1;display:flex;align-items:center;gap:12px;min-width:0;
+}
+.stream-team.away{justify-content:flex-end;text-align:left}
+.stream-team img{
+  width:52px;height:52px;object-fit:contain;
+  background:rgba(255,255,255,.04);border-radius:50%;padding:6px;
+  border:1px solid rgba(255,255,255,.08);flex-shrink:0;
+}
+.stream-team-name{font-size:1rem;font-weight:900;color:var(--text)}
+.stream-score-center{
+  display:flex;flex-direction:column;align-items:center;gap:6px;min-width:120px;
+}
+.stream-score{
+  font-family:'Orbitron',sans-serif;font-size:1.85rem;font-weight:900;
+  color:var(--primary);text-shadow:0 0 18px var(--primary-glow);
 }
 
-.modal-header{
-  padding:18px 22px;
-  border-bottom:1px solid var(--border);
-  display:flex;align-items:center;justify-content:space-between;gap:14px;
-  position:sticky;top:0;
-  background:rgba(17,26,40,.95);
-  backdrop-filter:blur(14px);
-  z-index:2;
-  border-radius:20px 20px 0 0;
+.stream-layout{
+  display:grid;
+  grid-template-columns:1fr 360px;
+  gap:20px;
+  align-items:start;
 }
-.modal-title{
-  font-size:1.05rem;font-weight:900;
-  display:flex;align-items:center;gap:10px;
+.player-card{
+  background:linear-gradient(145deg,var(--bg-card),var(--bg-card-2));
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  padding:16px;
+  box-shadow:var(--shadow-lg);
 }
-.modal-title .ball{
-  width:32px;height:32px;border-radius:50%;
-  background:linear-gradient(135deg,var(--primary),var(--accent-2));
-  display:grid;place-items:center;font-size:1rem;
-}
-.close-btn{
-  background:rgba(255,61,87,.15);
-  border:1px solid rgba(255,61,87,.3);
-  color:#ff6b7f;
-  width:40px;height:40px;border-radius:11px;
-  font-size:1.15rem;cursor:pointer;
-  display:grid;place-items:center;
-  transition:all .25s;font-weight:900;
-  flex-shrink:0;
-}
-.close-btn:hover{
-  background:rgba(255,61,87,.3);
-  transform:rotate(90deg);
-}
-
-.modal-body{padding:22px}
-
 .player-container{
   position:relative;width:100%;
   aspect-ratio:16/9;
   background:#000;
   border-radius:14px;overflow:hidden;
-  margin-bottom:20px;
   border:1px solid var(--border);
-  box-shadow:0 8px 30px rgba(0,0,0,.5);
+  box-shadow:0 8px 30px rgba(0,0,0,.6);
 }
 .player-container video{
   width:100%;height:100%;object-fit:contain;background:#000;
@@ -714,23 +738,52 @@ header::after{
   position:absolute;inset:0;
   display:flex;flex-direction:column;align-items:center;justify-content:center;
   gap:12px;color:var(--text-muted);text-align:center;padding:24px;
-  font-size:.9rem;font-weight:600;
-  background:radial-gradient(circle at center,rgba(0,230,118,.05),transparent 70%);
+  font-size:.92rem;font-weight:600;
+  background:radial-gradient(circle at center,rgba(0,230,118,.06),rgba(0,0,0,.85) 75%);
 }
-.player-msg .big{font-size:3rem;opacity:.7}
+.player-msg .big{font-size:3rem;opacity:.85}
 .player-msg a{
-  color:var(--primary);font-size:.82rem;text-decoration:none;
-  padding:8px 16px;border-radius:9px;
-  background:rgba(0,230,118,.1);border:1px solid rgba(0,230,118,.3);
-  transition:.2s;margin-top:8px;
+  color:var(--primary);font-size:.84rem;text-decoration:none;
+  padding:9px 18px;border-radius:9px;font-weight:800;
+  background:rgba(0,230,118,.12);border:1px solid rgba(0,230,118,.35);
+  transition:.2s;margin-top:6px;
 }
-.player-msg a:hover{background:rgba(0,230,118,.2)}
+.player-msg a:hover{background:rgba(0,230,118,.22)}
 
-/* Servers List */
+.player-toolbar{
+  margin-top:14px;
+  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  flex-wrap:wrap;
+}
+.active-server-pill{
+  font-size:.82rem;font-weight:800;color:var(--text-2);
+  display:flex;align-items:center;gap:8px;
+}
+.active-server-pill span.dot{
+  width:8px;height:8px;border-radius:50%;background:var(--primary);
+  box-shadow:0 0 8px var(--primary);
+}
+.player-actions{display:flex;gap:8px}
+.tool-btn{
+  background:rgba(255,255,255,.05);
+  border:1px solid var(--border);
+  color:var(--text);padding:8px 14px;border-radius:10px;
+  font-family:inherit;font-size:.8rem;font-weight:800;
+  cursor:pointer;transition:.2s;display:inline-flex;align-items:center;gap:6px;
+}
+.tool-btn:hover{border-color:var(--primary);color:var(--primary);background:rgba(0,230,118,.08)}
+
+.servers-panel{
+  background:linear-gradient(145deg,var(--bg-card),var(--bg-card-2));
+  border:1px solid var(--border);
+  border-radius:var(--radius);
+  padding:18px;
+  box-shadow:var(--shadow-md);
+}
 .servers-list{display:flex;flex-direction:column;gap:10px}
 .servers-list-title{
-  font-size:.85rem;font-weight:900;color:var(--text-2);
-  margin-bottom:6px;display:flex;align-items:center;gap:8px;
+  font-size:.92rem;font-weight:900;color:var(--text);
+  margin-bottom:8px;display:flex;align-items:center;justify-content:space-between;gap:8px;
 }
 .servers-list-title .count{
   background:rgba(0,230,118,.15);color:var(--primary);
@@ -740,8 +793,8 @@ header::after{
   background:rgba(0,0,0,.3);
   border:1px solid var(--border);
   border-radius:12px;
-  padding:14px 16px;
-  display:flex;align-items:center;justify-content:space-between;gap:12px;
+  padding:12px 14px;
+  display:flex;align-items:center;justify-content:space-between;gap:10px;
   cursor:pointer;transition:all .25s;
   position:relative;overflow:hidden;
 }
@@ -753,30 +806,34 @@ header::after{
 .server-item:hover{
   border-color:var(--primary);
   background:rgba(0,230,118,.05);
-  transform:translateX(-4px);
+  transform:translateX(-3px);
 }
 .server-item:hover::before{transform:scaleY(1)}
 .server-item.active{
   border-color:var(--primary);
-  background:rgba(0,230,118,.08);
-  box-shadow:0 0 20px var(--primary-glow);
+  background:rgba(0,230,118,.1);
+  box-shadow:0 0 18px rgba(0,230,118,.2);
 }
 .server-item.active::before{transform:scaleY(1)}
 
-.server-info{display:flex;align-items:center;gap:14px;flex:1;min-width:0}
+.server-info{display:flex;align-items:center;gap:11px;flex:1;min-width:0}
 .server-icon{
-  width:44px;height:44px;border-radius:11px;
+  width:40px;height:40px;border-radius:10px;
   background:rgba(0,230,118,.12);
   border:1px solid rgba(0,230,118,.2);
-  display:grid;place-items:center;font-size:1.2rem;flex-shrink:0;
+  display:grid;place-items:center;font-size:1.1rem;flex-shrink:0;
 }
-.server-name{font-weight:800;font-size:.92rem;margin-bottom:3px}
-.server-type{font-size:.72rem;color:var(--text-muted);font-weight:700}
+.server-name{
+  font-weight:800;font-size:.86rem;margin-bottom:2px;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+.server-type{font-size:.7rem;color:var(--text-muted);font-weight:700}
+.server-type.ar{color:var(--primary)}
 .play-btn{
   background:linear-gradient(135deg,var(--primary),var(--primary-2));
   color:#04120a;border:none;
-  padding:9px 18px;border-radius:9px;
-  font-family:inherit;font-weight:900;font-size:.78rem;
+  padding:8px 14px;border-radius:9px;
+  font-family:inherit;font-weight:900;font-size:.76rem;
   cursor:pointer;flex-shrink:0;transition:.2s;
   box-shadow:0 3px 12px var(--primary-glow);
 }
@@ -786,9 +843,9 @@ header::after{
   background:rgba(79,195,247,.08);
   border:1px solid rgba(79,195,247,.25);
   border-radius:12px;
-  padding:14px 16px;
-  font-size:.82rem;color:#9dd7f5;
-  margin-top:16px;line-height:1.7;
+  padding:13px 15px;
+  font-size:.8rem;color:#9dd7f5;
+  margin-top:14px;line-height:1.7;
   display:flex;gap:10px;align-items:flex-start;
 }
 .note-box strong{color:var(--accent)}
@@ -828,8 +885,12 @@ footer .disclaimer{
 }
 
 /* ============================================================
-   RESPONSIVE — Mobile
+   RESPONSIVE
    ============================================================ */
+@media (max-width:1024px){
+  .stream-layout{grid-template-columns:1fr}
+}
+
 @media (max-width:768px){
   .hero{padding:26px 16px 4px}
   .hero h1{font-size:1.4rem}
@@ -838,6 +899,7 @@ footer .disclaimer{
   .controls{padding:0 14px;gap:10px}
   .tabs{width:100%;justify-content:space-between;order:2}
   .tab{padding:9px 12px;font-size:.76rem;flex:1;justify-content:center;gap:5px}
+  .arabic-toggle{order:4;width:100%;justify-content:center}
   .date-wrap{order:1;flex:1}
   .date-picker{width:100%;padding:11px 14px}
   .refresh-btn{order:3;flex:1;justify-content:center;padding:11px 14px;font-size:.78rem}
@@ -847,37 +909,15 @@ footer .disclaimer{
   .stat-label{font-size:.66rem}
   .stat-value{font-size:1.25rem}
 
-  .matches-grid{
-    padding:0 14px;
-    grid-template-columns:1fr;
-    gap:12px;
-  }
+  .matches-grid{padding:0 14px;grid-template-columns:1fr;gap:12px}
   .section-head{padding:0 14px;margin-top:26px}
   .section-title{font-size:.95rem}
 
-  .match-body{padding:16px 12px 12px;gap:6px}
-  .team-logo-wrap{width:50px;height:50px}
-  .team-logo{width:36px;height:36px}
-  .team-name{font-size:.75rem;max-width:100px}
-  .score{font-size:1.35rem;gap:5px}
-  .score-box{min-width:75px}
-  .match-time{font-size:.66rem}
-  .vs-label{font-size:.78rem;padding:3px 8px}
-
-  .match-footer{padding:10px 12px}
-  .servers-count{font-size:.7rem}
-  .watch-btn{padding:9px 16px;font-size:.76rem}
-
-  .modal-overlay{padding:0;align-items:flex-start}
-  .modal{
-    max-height:100vh;border-radius:0;
-    margin-top:0;
-  }
-  .modal-header{
-    border-radius:0;padding:16px;
-  }
-  .modal-body{padding:16px}
-  .modal-title{font-size:.95rem}
+  .stream-page{padding:0 14px;margin-top:16px}
+  .stream-hero-card{padding:14px;flex-direction:column;text-align:center}
+  .stream-team, .stream-team.away{flex-direction:column;justify-content:center;text-align:center}
+  .stream-team-name{font-size:.9rem}
+  .stream-score{font-size:1.5rem}
 
   .pagination{padding:0 14px;margin-bottom:40px}
   .page-btn{padding:10px 18px;font-size:.8rem}
@@ -892,7 +932,6 @@ footer .disclaimer{
   .score{font-size:1.2rem}
 }
 
-/* Reduce motion for accessibility */
 @media (prefers-reduced-motion: reduce){
   *,*::before,*::after{
     animation-duration:.01ms !important;
@@ -912,117 +951,151 @@ footer .disclaimer{
 <!-- ===== Header ===== -->
 <header>
   <div class="header-inner">
-    <a href="#" class="logo">
+    <div class="logo" id="logoHome" title="العودة للرئيسية">
       <div class="logo-ball">⚽</div>
       <div class="logo-text">
         <span class="main">KORA LIVE</span>
         <span class="sub">PRO STREAMING</span>
       </div>
-    </a>
+    </div>
     <div class="header-right">
       <div class="live-dot">مباشر الآن</div>
     </div>
   </div>
 </header>
 
-<!-- ===== Hero ===== -->
-<section class="hero">
-  <h1>شاهد مباريات كرة القدم <span class="grad">مباشرة</span> بجودة عالية ⚽</h1>
-  <p>نتائج مباشرة • مباريات منتهية وقادمة • روابط بث متعددة • تغطية عالمية لأكثر من 330 دوري</p>
-</section>
+<!-- ===== HOME VIEW ===== -->
+<main id="homeView">
+  <section class="hero">
+    <h1>شاهد مباريات كرة القدم <span class="grad">مباشرة</span> بجودة عالية ⚽</h1>
+    <p>نتائج مباشرة • مباريات منتهية وقادمة • روابط بث متعددة • تغطية عالمية لأكثر من 330 دوري</p>
+  </section>
 
-<!-- ===== Controls ===== -->
-<div class="controls">
-  <div class="tabs">
-    <button class="tab active" data-status="live"><span class="dot"></span>مباشر</button>
-    <button class="tab" data-status="vs"><span class="dot"></span>قادمة</button>
-    <button class="tab" data-status="ended"><span class="dot"></span>منتهية</button>
-    <button class="tab" data-status=""><span class="dot"></span>الكل</button>
-  </div>
-  <div class="date-wrap">
-    <span class="icon">📅</span>
-    <input type="date" class="date-picker" id="datePicker" title="اختر تاريخاً">
-  </div>
-  <button class="refresh-btn" id="refreshBtn">
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
-      <path d="M21 12a9 9 0 1 1-2.64-6.36"/>
-      <path d="M21 3v6h-6"/>
-    </svg>
-    تحديث
-  </button>
-</div>
-
-<!-- ===== Stats ===== -->
-<div class="stats">
-  <div class="stat">
-    <div class="stat-label">📊 إجمالي المعروض</div>
-    <div class="stat-value" id="statTotal">—</div>
-  </div>
-  <div class="stat">
-    <div class="stat-label">🔴 مباشر الآن</div>
-    <div class="stat-value live" id="statLive">—</div>
-  </div>
-  <div class="stat">
-    <div class="stat-label">⏰ قادمة</div>
-    <div class="stat-value upcoming" id="statUpcoming">—</div>
-  </div>
-  <div class="stat">
-    <div class="stat-label">✓ منتهية</div>
-    <div class="stat-value ended" id="statEnded">—</div>
-  </div>
-  <div class="stat">
-    <div class="stat-label">📄 الصفحة</div>
-    <div class="stat-value" id="statPage">—</div>
-  </div>
-</div>
-
-<!-- ===== Section Header ===== -->
-<div class="section-head">
-  <div class="section-title" id="sectionTitle">🔴 المباريات المباشرة <span class="badge" id="sectionCount">0</span></div>
-  <div class="line"></div>
-</div>
-
-<!-- ===== Matches Grid ===== -->
-<div class="matches-grid" id="matchesGrid">
-  <div class="loader-wrap">
-    <div class="loader"></div>
-    <div class="loader-text">جارٍ جلب المباريات...</div>
-  </div>
-</div>
-
-<!-- ===== Pagination ===== -->
-<div class="pagination" id="pagination" style="display:none">
-  <button class="page-btn" id="prevBtn">← السابق</button>
-  <div class="page-info" id="pageInfo">صفحة 1</div>
-  <button class="page-btn" id="nextBtn">التالي →</button>
-</div>
-
-<!-- ===== Modal ===== -->
-<div class="modal-overlay" id="modalOverlay">
-  <div class="modal">
-    <div class="modal-header">
-      <div class="modal-title">
-        <div class="ball">⚽</div>
-        <span id="modalTitle">مشاهدة المباراة</span>
-      </div>
-      <button class="close-btn" id="closeModal">✕</button>
+  <div class="controls">
+    <div class="tabs">
+      <button class="tab active" data-status="live"><span class="dot"></span>مباشر</button>
+      <button class="tab" data-status="vs"><span class="dot"></span>قادمة</button>
+      <button class="tab" data-status="ended"><span class="dot"></span>منتهية</button>
+      <button class="tab" data-status=""><span class="dot"></span>الكل</button>
     </div>
-    <div class="modal-body">
+
+    <button class="arabic-toggle active" id="arabicToggle" title="تصفية المباريات ذات التعليق العربي">
+      🎙️ تعليق عربي فقط
+    </button>
+
+    <div class="date-wrap">
+      <span class="icon">📅</span>
+      <input type="date" class="date-picker" id="datePicker" title="اختر تاريخاً">
+    </div>
+
+    <button class="refresh-btn" id="refreshBtn">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+        <path d="M21 12a9 9 0 1 1-2.64-6.36"/>
+        <path d="M21 3v6h-6"/>
+      </svg>
+      تحديث
+    </button>
+  </div>
+
+  <div class="stats">
+    <div class="stat">
+      <div class="stat-label">📊 إجمالي المعروض</div>
+      <div class="stat-value" id="statTotal">—</div>
+    </div>
+    <div class="stat">
+      <div class="stat-label">🔴 مباشر الآن</div>
+      <div class="stat-value live" id="statLive">—</div>
+    </div>
+    <div class="stat">
+      <div class="stat-label">⏰ قادمة</div>
+      <div class="stat-value upcoming" id="statUpcoming">—</div>
+    </div>
+    <div class="stat">
+      <div class="stat-label">✓ منتهية</div>
+      <div class="stat-value ended" id="statEnded">—</div>
+    </div>
+    <div class="stat">
+      <div class="stat-label">📄 الصفحة</div>
+      <div class="stat-value" id="statPage">—</div>
+    </div>
+  </div>
+
+  <div class="section-head">
+    <div class="section-title" id="sectionTitle">🔴 المباريات المباشرة <span class="badge" id="sectionCount">0</span></div>
+    <div class="line"></div>
+  </div>
+
+  <div class="matches-grid" id="matchesGrid">
+    <div class="loader-wrap">
+      <div class="loader"></div>
+      <div class="loader-text">جارٍ جلب المباريات...</div>
+    </div>
+  </div>
+
+  <div class="pagination" id="pagination" style="display:none">
+    <button class="page-btn" id="prevBtn">← السابق</button>
+    <div class="page-info" id="pageInfo">صفحة 1</div>
+    <button class="page-btn" id="nextBtn">التالي →</button>
+  </div>
+</main>
+
+<!-- ===== FULL-PAGE STREAM VIEW ===== -->
+<section id="streamPageView" class="stream-page">
+  <div class="stream-topbar">
+    <button class="back-btn" id="backToHomeBtn">→ العودة للمباريات</button>
+    <div class="stream-match-meta" id="streamLeagueMeta">
+      <span>⚽ بث مباشر</span>
+    </div>
+  </div>
+
+  <div class="stream-hero-card" id="streamHeroCard">
+    <div class="stream-team home">
+      <img id="streamHomeLogo" src="" alt="" onerror="this.style.visibility='hidden'">
+      <div class="stream-team-name" id="streamHomeName">—</div>
+    </div>
+    <div class="stream-score-center">
+      <div class="status-badge live" id="streamStatusBadge">مباشر</div>
+      <div class="stream-score" id="streamScore">VS</div>
+      <div class="match-time" id="streamTime">—</div>
+    </div>
+    <div class="stream-team away">
+      <div class="stream-team-name" id="streamAwayName">—</div>
+      <img id="streamAwayLogo" src="" alt="" onerror="this.style.visibility='hidden'">
+    </div>
+  </div>
+
+  <div class="stream-layout">
+    <div class="player-card">
       <div class="player-container" id="playerContainer">
         <video id="videoPlayer" controls playsinline webkit-playsinline></video>
         <div class="player-msg" id="playerMsg">
           <div class="big">📺</div>
-          <div>اختر خادماً من القائمة أدناه لبدء التشغيل</div>
+          <div>اختر خادماً من القائمة لبدء التشغيل</div>
         </div>
       </div>
-      <div class="servers-list" id="serversList"></div>
+
+      <div class="player-toolbar">
+        <div class="active-server-pill">
+          <span class="dot"></span>
+          <span id="activeServerLabel">لم يتم اختيار سيرفر</span>
+        </div>
+        <div class="player-actions">
+          <button class="tool-btn" id="reloadStreamBtn">🔄 إعادة تشغيل</button>
+          <button class="tool-btn" id="fullscreenBtn">⛶ ملء الشاشة</button>
+        </div>
+      </div>
+
       <div class="note-box">
         <span>💡</span>
-        <span><strong>ملاحظة:</strong> بعض الخوادم قد تتطلب رؤوساً مخصصة (Referer / User-Agent) وقد لا تعمل مباشرة في المتصفح. إذا لم يعمل خادم، جرّب خادماً آخر. هذا الموقع لا يستضيف أي محتوى ويجمع فقط روابط متاحة للعموم.</span>
+        <span><strong>ملاحظة:</strong> بعض الخوادم قد تتطلب رؤوساً مخصصة (Referer / User-Agent) أو حماية DRM وقد لا تعمل مباشرة داخل المتصفح. إذا لم يعمل خادم، جرّب خادماً آخر من القائمة أو اضغط على فتح الرابط في نافذة جديدة.</span>
       </div>
     </div>
+
+    <aside class="servers-panel">
+      <div class="servers-list" id="serversList"></div>
+    </aside>
   </div>
-</div>
+</section>
 
 <!-- ===== Footer ===== -->
 <footer>
@@ -1042,8 +1115,6 @@ footer .disclaimer{
 <script>
 /* =====================================================================
    ⚙️ إعدادات API
-   ⚠️ للأمان الأفضل: استخدم Backend وسيط (Cloudflare Worker / Node.js)
-      لإخفاء المفتاح عن المستخدمين.
    ===================================================================== */
 const CONFIG = {
   API_KEY : 'f21513f461mshbb73f8a3498b762p1c3613jsnf7e9a449c881',
@@ -1056,33 +1127,44 @@ const HEADERS = {
   'X-RapidAPI-Host': CONFIG.API_HOST
 };
 
+/* كلمات مفتاحية لاكتشاف التعليق/القنوات العربية من السيرفرات */
+const ARABIC_KEYWORDS = [
+  'arabic', 'arab', 'ar ', '(ar)', '[ar]', '_ar', '-ar', 'عربي', 'عربية', 'عرب',
+  'bein', 'ssc', 'alkass', 'ad sport', 'abudhabi', 'abu dhabi', 'dubai sport',
+  'sharjah', 'on time', 'ontime', 'mbc', 'kora', 'yalla', 'koora', 'arabic hd',
+  'arryadia', 'shahid', 'stctv', 'starzplay', 'oman sport', 'kuwait sport'
+];
+
 /* ===================== State ===================== */
 const state = {
-  status    : 'live',
-  date      : '',
-  page      : 1,
-  matches   : [],
-  pagination: null,
-  loading   : false,
-  currentHls: null,
-  currentDash: null,
+  status         : 'live',
+  date           : '',
+  page           : 1,
+  onlyArabic     : true,
+  allMatches     : [],
+  matches        : [],
+  pagination     : null,
+  loading        : false,
+  currentMatch   : null,
+  currentServer  : null,
+  currentHls     : null,
+  currentDash    : null,
   autoRefreshTimer: null
 };
 
 /* ===================== DOM ===================== */
 const $ = id => document.getElementById(id);
-const grid        = $('matchesGrid');
-const pagination  = $('pagination');
-const prevBtn     = $('prevBtn');
-const nextBtn     = $('nextBtn');
-const pageInfo    = $('pageInfo');
-const modal       = $('modalOverlay');
-const video       = $('videoPlayer');
-const playerMsg   = $('playerMsg');
-const serversList = $('serversList');
-const modalTitle  = $('modalTitle');
-const sectionTitle= $('sectionTitle');
-const sectionCount= $('sectionCount');
+const grid            = $('matchesGrid');
+const pagination      = $('pagination');
+const prevBtn         = $('prevBtn');
+const nextBtn         = $('nextBtn');
+const pageInfo        = $('pageInfo');
+const video           = $('videoPlayer');
+const playerMsg       = $('playerMsg');
+const serversList     = $('serversList');
+const sectionTitle    = $('sectionTitle');
+const arabicToggle    = $('arabicToggle');
+const activeServerLbl = $('activeServerLabel');
 
 /* ===================== Helpers ===================== */
 function formatTime(ts){
@@ -1105,7 +1187,7 @@ function statusLabel(s){
     return {text:'مباشر', cls:'live'};
   if(st === 'vs' || st === 'upcoming' || st === 'notstarted' || st === 'ns')
     return {text:'قادمة', cls:'upcoming'};
-  if(st === 'ended' || st === 'finished' || st === 'ft' || st === 'fulltime' || st === 'ended')
+  if(st === 'ended' || st === 'finished' || st === 'ft' || st === 'fulltime')
     return {text:'انتهت', cls:'ended'};
   return {text: s || '—', cls:'ended'};
 }
@@ -1128,6 +1210,20 @@ function escapeHtml(str){
   return String(str).replace(/[&<>"']/g, c => ({
     '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
   }[c]));
+}
+
+function isArabicServer(server){
+  if(!server) return false;
+  const text = `${server.name || ''} ${server.lang || ''} ${server.language || ''} ${server.commentator || ''} ${server.url || ''}`.toLowerCase();
+  return /[\u0600-\u06FF]/.test(text) || ARABIC_KEYWORDS.some(k => text.includes(k));
+}
+
+function hasArabicCommentary(match){
+  if(!match) return false;
+  const servers = Array.isArray(match.servers) ? match.servers : [];
+  if(servers.some(isArabicServer)) return true;
+  const metaText = `${match.commentator || ''} ${match.language || ''} ${match.league_name || ''}`.toLowerCase();
+  return /[\u0600-\u06FF]/.test(metaText) || metaText.includes('arab');
 }
 
 /* ===================== Fetch ===================== */
@@ -1153,12 +1249,10 @@ async function fetchMatches(){
       throw new Error(`خطأ في الخادم (${res.status})`);
 
     const data = await res.json();
-    state.matches    = Array.isArray(data.matches) ? data.matches : [];
+    state.allMatches = Array.isArray(data.matches) ? data.matches : [];
     state.pagination = data.pagination || null;
 
-    renderMatches();
-    renderPagination();
-    updateStats();
+    applyFiltersAndRender();
 
   }catch(err){
     console.error(err);
@@ -1175,30 +1269,43 @@ async function fetchMatches(){
   }
 }
 
-/* ===================== Render ===================== */
+function applyFiltersAndRender(){
+  if(state.onlyArabic){
+    state.matches = state.allMatches.filter(hasArabicCommentary);
+  } else {
+    state.matches = [...state.allMatches];
+  }
+
+  renderMatches();
+  renderPagination();
+  updateStats();
+}
+
+/* ===================== Render Matches ===================== */
 function renderMatches(){
   if(!state.matches.length){
+    const emptyMsg = state.onlyArabic && state.allMatches.length
+      ? 'لا توجد مباريات بتعليق عربي في هذه الصفحة حالياً — يمكنك إلغاء فلتر "تعليق عربي فقط" لعرض جميع المباريات.'
+      : 'جرّب تغيير الفلتر أو التاريخ';
+
     grid.innerHTML = `
       <div class="empty">
         <span class="icon">⚽</span>
-        <h3>لا توجد مباريات حالياً</h3>
-        <p>جرّب تغيير الفلتر أو التاريخ</p>
+        <h3>لا توجد مباريات مطابقة حالياً</h3>
+        <p>${emptyMsg}</p>
+        ${state.onlyArabic && state.allMatches.length ? `<button onclick="disableArabicFilter()">عرض كل المباريات (${state.allMatches.length})</button>` : ''}
       </div>`;
-    sectionCount.textContent = '0';
     return;
   }
 
   grid.innerHTML = state.matches.map((m, i) => buildCard(m, i)).join('');
 
-  // Attach watch buttons
   grid.querySelectorAll('.watch-btn').forEach(btn => {
     btn.addEventListener('click', () => {
       const idx = Number(btn.dataset.idx);
-      openMatch(state.matches[idx]);
+      openStreamPage(state.matches[idx]);
     });
   });
-
-  sectionCount.textContent = state.matches.length;
 }
 
 function buildCard(m, i){
@@ -1206,12 +1313,12 @@ function buildCard(m, i){
   const live = isLive(m);
   const ended = isEnded(m);
   const upcoming = isUpcoming(m);
+  const isAr = hasArabicCommentary(m);
 
   const homeScore = m.homeTeamScore ?? '';
   const awayScore = m.awayTeamScore ?? '';
   const servers   = Array.isArray(m.servers) ? m.servers : [];
 
-  // Score display logic
   let scoreHTML;
   if(upcoming || (homeScore === '' && awayScore === '')){
     scoreHTML = `<div class="vs-label">VS</div>`;
@@ -1227,13 +1334,16 @@ function buildCard(m, i){
   const cardClass = live ? 'live' : ended ? 'ended' : upcoming ? 'upcoming' : '';
 
   return `
-    <div class="match-card ${cardClass}" style="animation-delay:${i*0.04}s">
+    <div class="match-card ${cardClass}" style="animation-delay:${i*0.03}s">
       <div class="match-header">
         <div class="league">
           ${m.league_logo ? `<img src="${escapeHtml(m.league_logo)}" alt="" onerror="this.style.display='none'">` : ''}
           <span class="league-name">${escapeHtml(m.league_name || 'دوري')}</span>
         </div>
-        <div class="status-badge ${st.cls}">${st.text}</div>
+        <div class="header-badges">
+          ${isAr ? `<span class="ar-badge">عربي</span>` : ''}
+          <div class="status-badge ${st.cls}">${st.text}</div>
+        </div>
       </div>
 
       <div class="match-body">
@@ -1283,79 +1393,116 @@ function renderPagination(){
 }
 
 function updateStats(){
-  const total    = state.matches.length;
-  const liveCnt  = state.matches.filter(isLive).length;
-  const upCnt    = state.matches.filter(isUpcoming).length;
-  const endCnt   = state.matches.filter(isEnded).length;
+  const total   = state.matches.length;
+  const liveCnt = state.matches.filter(isLive).length;
+  const upCnt   = state.matches.filter(isUpcoming).length;
+  const endCnt  = state.matches.filter(isEnded).length;
 
-  $('statTotal').textContent   = total;
-  $('statLive').textContent    = liveCnt;
-  $('statUpcoming').textContent= upCnt;
-  $('statEnded').textContent   = endCnt;
-  $('statPage').textContent    = state.pagination
+  $('statTotal').textContent    = total;
+  $('statLive').textContent     = liveCnt;
+  $('statUpcoming').textContent = upCnt;
+  $('statEnded').textContent    = endCnt;
+  $('statPage').textContent     = state.pagination
     ? `${state.pagination.page}/${state.pagination.totalPages}`
     : '1';
 
-  // Update section title based on filter
   const titles = {
-    'live'   : '🔴 المباريات المباشرة',
-    'vs'     : '⏰ المباريات القادمة',
-    'ended'  : '✓ المباريات المنتهية',
-    ''       : '⚽ جميع المباريات'
+    'live'  : '🔴 المباريات المباشرة',
+    'vs'    : '⏰ المباريات القادمة',
+    'ended' : '✓ المباريات المنتهية',
+    ''      : '⚽ جميع المباريات'
   };
-  sectionTitle.innerHTML = `${titles[state.status] || '⚽ المباريات'} <span class="badge" id="sectionCount">${total}</span>`;
+  const suffix = state.onlyArabic ? ' (تعليق عربي)' : '';
+  sectionTitle.innerHTML = `${titles[state.status] || '⚽ المباريات'}${suffix} <span class="badge" id="sectionCount">${total}</span>`;
 }
 
-/* ===================== Modal / Player ===================== */
-function openMatch(match){
+/* ===================== FULL-PAGE STREAM PLAYER ===================== */
+function openStreamPage(match){
   if(!match) return;
+  state.currentMatch = match;
+  state.currentServer = null;
 
-  modalTitle.textContent = `${match.home_team_name || ''} × ${match.away_team_name || ''}`;
   stopPlayer();
 
-  const servers = Array.isArray(match.servers) ? match.servers : [];
+  // Fill match header info
+  const st = statusLabel(match.match_status);
+  $('streamHomeName').textContent = match.home_team_name || 'الفريق المضيف';
+  $('streamAwayName').textContent = match.away_team_name || 'الفريق الضيف';
+  $('streamHomeLogo').src = match.home_team_logo || '';
+  $('streamAwayLogo').src = match.away_team_logo || '';
+  $('streamHomeLogo').style.visibility = match.home_team_logo ? 'visible' : 'hidden';
+  $('streamAwayLogo').style.visibility = match.away_team_logo ? 'visible' : 'hidden';
 
-  if(!servers.length){
+  const statusBadge = $('streamStatusBadge');
+  statusBadge.className = `status-badge ${st.cls}`;
+  statusBadge.textContent = st.text;
+
+  const hScore = match.homeTeamScore ?? '';
+  const aScore = match.awayTeamScore ?? '';
+  $('streamScore').textContent = (isUpcoming(match) || (hScore === '' && aScore === ''))
+    ? 'VS'
+    : `${hScore === '' ? '-' : hScore} - ${aScore === '' ? '-' : aScore}`;
+
+  $('streamTime').textContent = `📅 ${formatDate(match.match_time)} • ⏰ ${formatTime(match.match_time)}`;
+  $('streamLeagueMeta').innerHTML = `
+    ${match.league_logo ? `<img src="${escapeHtml(match.league_logo)}" alt="" onerror="this.style.display='none'">` : ''}
+    <span>${escapeHtml(match.league_name || 'مباراة كرة قدم')}</span>`;
+
+  // Sort servers so Arabic ones appear first
+  const rawServers = Array.isArray(match.servers) ? [...match.servers] : [];
+  rawServers.sort((a, b) => (isArabicServer(b) ? 1 : 0) - (isArabicServer(a) ? 1 : 0));
+
+  if(!rawServers.length){
     serversList.innerHTML = `<div class="note-box"><span>⚠️</span><span>لا توجد خوادم بث متاحة لهذه المباراة حالياً.</span></div>`;
     playerMsg.style.display = 'flex';
     playerMsg.innerHTML = `<div class="big">🚫</div><div>لا تتوفر روابط بث لهذه المباراة</div>`;
-    modal.classList.add('open');
-    return;
+    activeServerLbl.textContent = 'لا توجد سيرفرات';
+  } else {
+    serversList.innerHTML = `
+      <div class="servers-list-title">
+        <span>📺 خوادم البث المتاحة</span>
+        <span class="count">${rawServers.length} خادم</span>
+      </div>
+      ` + rawServers.map((s, i) => {
+        const type = (s.type || 'direct').toLowerCase();
+        const isAr = isArabicServer(s);
+        const icon = type === 'drm' ? '🔐' : type === 'referer' ? '🔗' : (isAr ? '🎙️' : '▶️');
+        const typeAr = type === 'drm' ? 'DRM محمي' : type === 'referer' ? 'يتطلب Referer' : (isAr ? 'مباشر • عربي' : 'مباشر');
+        return `
+          <div class="server-item" data-server-idx="${i}">
+            <div class="server-info">
+              <div class="server-icon">${icon}</div>
+              <div style="min-width:0">
+                <div class="server-name">${escapeHtml(s.name || `خادم ${i+1}`)}</div>
+                <div class="server-type ${isAr ? 'ar' : ''}">${typeAr}</div>
+              </div>
+            </div>
+            <button class="play-btn">تشغيل</button>
+          </div>`;
+      }).join('');
+
+    const serverEls = serversList.querySelectorAll('.server-item');
+    serverEls.forEach(el => {
+      el.addEventListener('click', () => {
+        const idx = Number(el.dataset.serverIdx);
+        playServer(rawServers[idx], el);
+      });
+    });
+
+    // Auto-start first server seamlessly
+    playServer(rawServers[0], serverEls[0]);
   }
 
-  serversList.innerHTML = `
-    <div class="servers-list-title">
-      📺 اختر خادماً للتشغيل
-      <span class="count">${servers.length} خادم</span>
-    </div>
-    ` + servers.map((s, i) => {
-      const type = (s.type || 'direct').toLowerCase();
-      const icon = type === 'drm' ? '🔐' : type === 'referer' ? '🔗' : '▶️';
-      const typeAr = type === 'drm' ? 'DRM محمي' : type === 'referer' ? 'يتطلب Referer' : 'مباشر';
-      return `
-        <div class="server-item" data-server-idx="${i}">
-          <div class="server-info">
-            <div class="server-icon">${icon}</div>
-            <div>
-              <div class="server-name">${escapeHtml(s.name || `خادم ${i+1}`)}</div>
-              <div class="server-type">${typeAr}</div>
-            </div>
-          </div>
-          <button class="play-btn">تشغيل</button>
-        </div>`;
-    }).join('');
+  document.body.classList.add('stream-mode');
+  window.scrollTo({top: 0, behavior: 'smooth'});
+}
 
-  serversList.querySelectorAll('.server-item').forEach(el => {
-    el.addEventListener('click', () => {
-      const idx = Number(el.dataset.serverIdx);
-      playServer(servers[idx], el);
-    });
-  });
-
-  playerMsg.style.display = 'flex';
-  playerMsg.innerHTML = `<div class="big">📺</div><div>اختر خادماً من القائمة أدناه لبدء التشغيل</div>`;
-
-  modal.classList.add('open');
+function closeStreamPage(){
+  stopPlayer();
+  document.body.classList.remove('stream-mode');
+  state.currentMatch = null;
+  state.currentServer = null;
+  window.scrollTo({top: 0, behavior: 'smooth'});
 }
 
 function stopPlayer(){
@@ -1370,12 +1517,16 @@ function stopPlayer(){
 
 function playServer(server, el){
   if(!server || !server.url){
-    alert('رابط البث غير متاح');
+    playerMsg.style.display = 'flex';
+    playerMsg.innerHTML = `<div class="big">⚠️</div><div>رابط البث غير متاح لهذا الخادم</div>`;
     return;
   }
 
+  state.currentServer = server;
+  activeServerLbl.textContent = server.name || 'خادم بث مباشر';
+
   serversList.querySelectorAll('.server-item').forEach(x => x.classList.remove('active'));
-  el?.classList.add('active');
+  if(el) el.classList.add('active');
 
   stopPlayer();
 
@@ -1386,7 +1537,7 @@ function playServer(server, el){
     playerMsg.style.display = 'flex';
     playerMsg.innerHTML = `<div class="big">🔐</div>
       <div>هذا التدفق محمي بتقنية DRM (ClearKey)</div>
-      <div style="font-size:.78rem;opacity:.7">يتطلب مشغلاً يدعم DRM مثل Shaka Player أو ExoPlayer</div>
+      <div style="font-size:.78rem;opacity:.75">يتطلب مشغلاً خارجياً يدعم DRM مثل Shaka Player أو ExoPlayer</div>
       <a href="${escapeHtml(url)}" target="_blank" rel="noopener">فتح الرابط في نافذة جديدة ↗</a>`;
     return;
   }
@@ -1395,9 +1546,9 @@ function playServer(server, el){
     playerMsg.style.display = 'flex';
     playerMsg.innerHTML = `<div class="big">🔗</div>
       <div>هذا التدفق يتطلب رأس Referer مخصص</div>
-      <div style="font-size:.78rem;opacity:.7">قد لا يعمل تشغيله مباشرة في المتصفح</div>
+      <div style="font-size:.78rem;opacity:.75">جارٍ محاولة التشغيل... إذا لم يبدأ، افتح الرابط مباشرة</div>
       <a href="${escapeHtml(url)}" target="_blank" rel="noopener">فتح الرابط في نافذة جديدة ↗</a>`;
-    setTimeout(() => tryPlay(url), 300);
+    setTimeout(() => tryPlay(url), 400);
     return;
   }
 
@@ -1411,7 +1562,7 @@ function tryPlay(url){
   const isMPD  = /\.mpd(\?|$)/i.test(url) || url.includes('mpd');
 
   if(isM3U8){
-    if(Hls.isSupported()){
+    if(typeof Hls !== 'undefined' && Hls.isSupported()){
       const hls = new Hls({
         maxBufferLength: 30,
         enableWorker: true,
@@ -1425,7 +1576,7 @@ function tryPlay(url){
           playerMsg.style.display = 'flex';
           playerMsg.innerHTML = `<div class="big">❌</div>
             <div>تعذّر تشغيل التدفق (خطأ HLS)</div>
-            <div style="font-size:.78rem;opacity:.7">جرّب خادماً آخر أو افتح الرابط مباشرة</div>
+            <div style="font-size:.78rem;opacity:.75">جرّب خادماً آخر من القائمة أو افتح الرابط مباشرة</div>
             <a href="${escapeHtml(url)}" target="_blank" rel="noopener">فتح الرابط ↗</a>`;
         }
       });
@@ -1436,7 +1587,7 @@ function tryPlay(url){
       video.play().catch(()=>{});
     } else {
       playerMsg.style.display = 'flex';
-      playerMsg.innerHTML = `<div>المتصفح لا يدعم HLS</div>`;
+      playerMsg.innerHTML = `<div>المتصفح لا يدعم تشغيل HLS مباشرة</div>`;
     }
   } else if(isMPD){
     if(typeof dashjs !== 'undefined'){
@@ -1445,7 +1596,7 @@ function tryPlay(url){
       state.currentDash = player;
     } else {
       playerMsg.style.display = 'flex';
-      playerMsg.innerHTML = `<div>المتصفح لا يدعم MPEG-DASH</div>`;
+      playerMsg.innerHTML = `<div>المتصفح لا يدعم تشغيل MPEG-DASH مباشرة</div>`;
     }
   } else {
     video.src = url;
@@ -1453,7 +1604,7 @@ function tryPlay(url){
       console.warn('Direct play failed', err);
       playerMsg.style.display = 'flex';
       playerMsg.innerHTML = `<div class="big">⚠️</div>
-        <div>قد لا يدعم هذا التنسيق التشغيل المباشر</div>
+        <div>قد لا يدعم هذا التنسيق التشغيل المباشر داخل المتصفح</div>
         <a href="${escapeHtml(url)}" target="_blank" rel="noopener">فتح الرابط ↗</a>`;
     });
   }
@@ -1469,6 +1620,13 @@ document.querySelectorAll('.tab').forEach(tab => {
     showLoader();
     fetchMatches();
   });
+});
+
+arabicToggle.addEventListener('click', () => {
+  state.onlyArabic = !state.onlyArabic;
+  arabicToggle.classList.toggle('active', state.onlyArabic);
+  arabicToggle.textContent = state.onlyArabic ? '🎙️ تعليق عربي فقط' : '🌍 عرض كل اللغات';
+  applyFiltersAndRender();
 });
 
 $('datePicker').addEventListener('change', (e) => {
@@ -1511,18 +1669,32 @@ nextBtn.addEventListener('click', () => {
   }
 });
 
-$('closeModal').addEventListener('click', closeModal);
-modal.addEventListener('click', (e) => {
-  if(e.target === modal) closeModal();
-});
-document.addEventListener('keydown', (e) => {
-  if(e.key === 'Escape' && modal.classList.contains('open')) closeModal();
+$('backToHomeBtn').addEventListener('click', closeStreamPage);
+$('logoHome').addEventListener('click', () => {
+  if(document.body.classList.contains('stream-mode')) closeStreamPage();
 });
 
-function closeModal(){
-  stopPlayer();
-  modal.classList.remove('open');
-}
+$('reloadStreamBtn').addEventListener('click', () => {
+  if(state.currentServer){
+    const activeEl = serversList.querySelector('.server-item.active');
+    playServer(state.currentServer, activeEl);
+  }
+});
+
+$('fullscreenBtn').addEventListener('click', () => {
+  const box = $('playerContainer');
+  if(!document.fullscreenElement){
+    box.requestFullscreen?.().catch(()=>{});
+  } else {
+    document.exitFullscreen?.().catch(()=>{});
+  }
+});
+
+document.addEventListener('keydown', (e) => {
+  if(e.key === 'Escape' && document.body.classList.contains('stream-mode') && !document.fullscreenElement){
+    closeStreamPage();
+  }
+});
 
 function showLoader(){
   grid.innerHTML = `
@@ -1532,15 +1704,22 @@ function showLoader(){
     </div>`;
 }
 
+function disableArabicFilter(){
+  state.onlyArabic = false;
+  arabicToggle.classList.remove('active');
+  arabicToggle.textContent = '🌍 عرض كل اللغات';
+  applyFiltersAndRender();
+}
+
 /* ===================== Auto Refresh ===================== */
 function startAutoRefresh(){
   if(state.autoRefreshTimer) clearInterval(state.autoRefreshTimer);
   state.autoRefreshTimer = setInterval(() => {
-    if(!document.hidden){
+    if(!document.hidden && !document.body.classList.contains('stream-mode')){
       state.page = 1;
       fetchMatches();
     }
-  }, 3 * 60 * 1000); // كل 3 دقائق
+  }, 3 * 60 * 1000);
 }
 
 /* ===================== Init ===================== */
@@ -1551,8 +1730,8 @@ function startAutoRefresh(){
   startAutoRefresh();
 })();
 
-/* ✅ اجعل الدالة عامة لإعادة المحاولة من زر داخل الرسالة */
 window.fetchMatches = fetchMatches;
+window.disableArabicFilter = disableArabicFilter;
 </script>
 </body>
 </html>
