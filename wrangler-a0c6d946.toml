@@ -1,0 +1,21 @@
+# Cloudflare Worker — korapluslive.online
+# النشر:  wrangler deploy
+# المفتاح:  wrangler secret put RAPIDAPI_KEY
+
+name = "kora-live"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+
+[vars]
+ALLOWED_ORIGINS = "https://korapluslive.online,https://www.korapluslive.online"
+CACHE_TTL       = "45"
+HOT_TTL         = "180"
+FULL_TTL        = "21600"
+MAX_PAGES       = "25"
+MAX_SERVERS     = "24"
+INCLUDE_UNKNOWN = "1"
+MATCHORA_EMBED  = "https://matchora.st"
+STREAM_HOSTS    = "live.cds78y11d.org,pull.fmp.live,play.lacrima2000.com,pull.niur.live,pull.niues.live,matchora.st,matchora.pro"
+
+# RAPIDAPI_KEY ما بيتكتبش هنا. ده سر:
+#   wrangler secret put RAPIDAPI_KEY
